@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinemática de la Partícula · Prueba Interactiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0f14;--surface:#13161d;--card:#1a1e28;--border:#252a38;
+    --accent:#6ee7b7;--accent2:#f59e0b;--accent3:#818cf8;
+    --text:#e2e8f0;--muted:#64748b;--correct:#22c55e;--wrong:#ef4444;--radius:14px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(110,231,183,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(110,231,183,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+  body::after{content:'';position:fixed;width:600px;height:600px;background:radial-gradient(circle,rgba(110,231,183,.07) 0%,transparent 70%);top:-200px;right:-200px;pointer-events:none;z-index:0}
+  .wrapper{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:48px 24px 80px}
+  header{text-align:center;margin-bottom:48px}
+  .badge{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(110,231,183,.3);background:rgba(110,231,183,.06);padding:5px 14px;border-radius:50px;margin-bottom:18px}
+  h1{font-family:'Libre Baskerville',serif;font-size:clamp(26px,5vw,44px);font-weight:700;line-height:1.1;background:linear-gradient(135deg,#e2e8f0 30%,#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+  .subtitle{color:var(--muted);font-size:15px;font-weight:300}
+  .tab-bar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:5px;margin-bottom:40px;width:fit-content;margin-left:auto;margin-right:auto}
+  .tab-btn{cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;padding:10px 26px;border-radius:50px;transition:all .25s;display:flex;align-items:center;gap:8px}
+  .tab-btn.active{background:var(--accent);color:#0d0f14}
+  .tab-btn svg{width:16px;height:16px}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  /* FC */
+  .fc-filter{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+  .fc-pill{cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:50px;border:1px solid var(--border);color:var(--muted);background:var(--surface);transition:all .2s}
+  .fc-pill.active{border-color:var(--accent);color:var(--accent);background:rgba(110,231,183,.07)}
+  .fc-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .fc-counter{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)}
+  .fc-progress-bar{height:3px;background:var(--border);border-radius:10px;margin-bottom:28px;overflow:hidden}
+  .fc-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:10px;transition:width .4s ease}
+  .flashcard-scene{perspective:1200px;height:360px;cursor:pointer;margin-bottom:24px;animation:fadeUp .35s ease forwards}
+  .flashcard{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+  .flashcard.flipped{transform:rotateY(180deg)}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius);padding:36px 40px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--border)}
+  .fc-front{background:var(--card);background-image:radial-gradient(ellipse at top right,rgba(110,231,183,.08),transparent 60%)}
+  .fc-back{background:var(--surface);background-image:radial-gradient(ellipse at bottom left,rgba(129,140,248,.1),transparent 60%);transform:rotateY(180deg)}
+  .fc-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:16px}
+  .fc-front .fc-tag{color:var(--accent)}
+  .fc-question{font-family:'Libre Baskerville',serif;font-size:19px;line-height:1.55;color:var(--text)}
+  .fc-answer{font-size:15px;line-height:1.75;color:var(--text);max-width:100%}
+  .fc-answer .formula{font-family:'DM Mono',monospace;font-size:15px;color:var(--accent);background:rgba(110,231,183,.08);border:1px solid rgba(110,231,183,.2);border-radius:8px;padding:9px 18px;margin:10px 0;display:block}
+  .fc-hint{font-size:12px;color:var(--muted);margin-top:14px;display:flex;align-items:center;gap:6px}
+  .fc-controls{display:flex;justify-content:center;gap:12px}
+  .btn{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;padding:10px 22px;border-radius:50px;transition:all .2s;display:flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(110,231,183,.05)}
+  .btn-primary{background:var(--accent);color:#0d0f14;border-color:var(--accent)}
+  .btn-primary:hover{background:#4ade80;color:#0d0f14;border-color:#4ade80}
+  /* MNEMONICS */
+  .mnemonic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px;margin-top:36px}
+  .mnemonic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+  .mnemonic-card:hover{transform:translateY(-3px);border-color:rgba(110,231,183,.3)}
+  .mnemonic-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(to bottom,var(--accent),var(--accent3));border-radius:3px 0 0 3px}
+  .mn-emoji{font-size:24px;margin-bottom:10px}
+  .mn-title{font-weight:700;font-size:13px;color:var(--accent);margin-bottom:5px}
+  .mn-body{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .mn-body strong{color:var(--text)}
+  .section-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:36px 0 14px;display:flex;align-items:center;gap:12px}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+  /* QUIZ */
+  .topic-pills{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:32px}
+  .topic-pill{cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 13px;border-radius:50px;border:1px solid var(--border);color:var(--muted);background:var(--surface);transition:all .2s}
+  .topic-pill.active{border-color:var(--accent2);color:var(--accent2);background:rgba(245,158,11,.08)}
+  .quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .quiz-score-badge{font-family:'DM Mono',monospace;font-size:13px;color:var(--accent2)}
+  .quiz-progress-bar{height:3px;background:var(--border);border-radius:10px;margin-bottom:32px;overflow:hidden}
+  .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:10px;transition:width .4s ease}
+  .question-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px 36px;margin-bottom:18px;background-image:radial-gradient(ellipse at top right,rgba(245,158,11,.06),transparent 60%);animation:fadeUp .35s ease forwards}
+  .q-num{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent2);margin-bottom:12px}
+  .q-text{font-family:'Libre Baskerville',serif;font-size:18px;line-height:1.55;margin-bottom:24px}
+  .options-list{display:flex;flex-direction:column;gap:9px}
+  .option{cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 18px;display:flex;align-items:center;gap:13px;font-size:14px;line-height:1.5;transition:all .2s;user-select:none}
+  .option:hover:not(.disabled){border-color:rgba(110,231,183,.4);background:rgba(110,231,183,.04)}
+  .option.selected{border-color:var(--accent3);background:rgba(129,140,248,.08)}
+  .option.correct{border-color:var(--correct);background:rgba(34,197,94,.08)}
+  .option.wrong{border-color:var(--wrong);background:rgba(239,68,68,.08)}
+  .option.disabled{cursor:default}
+  .opt-letter{min-width:27px;height:27px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--muted);transition:all .2s;flex-shrink:0}
+  .option.selected .opt-letter{border-color:var(--accent3);color:var(--accent3);background:rgba(129,140,248,.15)}
+  .option.correct .opt-letter{border-color:var(--correct);color:var(--correct);background:rgba(34,197,94,.15)}
+  .option.wrong .opt-letter{border-color:var(--wrong);color:var(--wrong);background:rgba(239,68,68,.15)}
+  .feedback-block{margin-top:14px;padding:13px 16px;border-radius:10px;font-size:13px;line-height:1.6;display:none}
+  .feedback-block.show{display:block}
+  .feedback-block.correct{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:#86efac}
+  .feedback-block.wrong{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#fca5a5}
+  .quiz-nav{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+  .results-panel{display:none;text-align:center;padding:56px 36px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+  .results-panel.show{display:block}
+  .results-score{font-family:'Libre Baskerville',serif;font-size:72px;font-weight:700;background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:8px}
+  .results-label{font-size:16px;color:var(--muted);margin-bottom:32px}
+  .results-breakdown{display:flex;justify-content:center;gap:32px;margin-bottom:36px}
+  .rb-item{text-align:center}
+  .rb-num{font-family:'DM Mono',monospace;font-size:28px;font-weight:500}
+  .rb-num.g{color:var(--correct)}.rb-num.r{color:var(--wrong)}
+  .rb-label{font-size:12px;color:var(--muted);margin-top:4px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="badge">ESPOL · FCNM FISG1001 · Unidad 1</div>
+    <h1>Cinemática de la Partícula</h1>
+    <p class="subtitle">Derivadas · Integrales · Movimiento Relativo · Movimiento Curvilíneo</p>
+  </header>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('flash')" id="tab-flash">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Flashcards & Recursos
+    </button>
+    <button class="tab-btn" onclick="switchTab('quiz')" id="tab-quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Prueba de Lectura
+    </button>
+  </div>
+
+  <!-- ═══════════ FLASHCARDS ═══════════ -->
+  <div class="tab-panel active" id="panel-flash">
+    <div class="fc-filter" id="fc-filter">
+      <div class="fc-pill active" onclick="filterCards('all',this)">Todas (20)</div>
+      <div class="fc-pill" onclick="filterCards('velocidad',this)">Velocidad</div>
+      <div class="fc-pill" onclick="filterCards('derivadas',this)">Derivadas</div>
+      <div class="fc-pill" onclick="filterCards('aceleracion',this)">Aceleración</div>
+      <div class="fc-pill" onclick="filterCards('integrales',this)">Integrales</div>
+      <div class="fc-pill" onclick="filterCards('relativo',this)">Mov. Relativo</div>
+      <div class="fc-pill" onclick="filterCards('curvilinea',this)">Mov. Curvilíneo</div>
+    </div>
+    <div class="fc-meta">
+      <span class="fc-counter" id="fc-counter">1 / 20</span>
+      <button class="btn" onclick="shuffleCards()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+        Mezclar
+      </button>
+    </div>
+    <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-progress" style="width:5%"></div></div>
+    <div class="flashcard-scene" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="fc-face fc-front">
+          <div class="fc-tag">Pregunta · Toca para revelar</div>
+          <div class="fc-question" id="fc-q"></div>
+          <div class="fc-hint">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            Toca la tarjeta para ver la respuesta
+          </div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-tag">Respuesta</div>
+          <div class="fc-answer" id="fc-a"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-controls">
+      <button class="btn" onclick="prevCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg> Anterior
+      </button>
+      <button class="btn btn-primary" onclick="nextCard()">
+        Siguiente <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="section-label">Recursos Mnemotécnicos</div>
+    <div class="mnemonic-grid">
+      <div class="mnemonic-card"><div class="mn-emoji">🏎️</div><div class="mn-title">PVA: Derivar baja, Integrar sube</div><div class="mn-body"><strong>x → v → a: derivar.</strong> a → v → x: integrar. La cadena funciona en ambas direcciones con constante de integración C.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">📐</div><div class="mn-title">Pendiente = Derivada</div><div class="mn-body"><strong>Gráfica x–t:</strong> tangente = velocidad instantánea. <strong>Gráfica v–t:</strong> tangente = aceleración. Área = desplazamiento.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">🎯</div><div class="mn-title">Regla Polinómica: "Baja y resta"</div><div class="mn-body"><strong>f(t)=ctⁿ → f'(t)=nctⁿ⁻¹.</strong> El exponente baja y se resta 1. Ej: 4t³ → 12t².</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">⛓️</div><div class="mn-title">Cadena: a = v·(dv/dx)</div><div class="mn-body"><strong>Cuando v=f(x), no f(t).</strong> a=dv/dt=(dv/dx)(dx/dt)=v(dv/dx). La raíz cuadrada puede simplificarse al aplicar la fórmula.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">📊</div><div class="mn-title">MRU vs MRUV</div><div class="mn-body"><strong>MRU: a=0, x=x₀+vt</strong> (posición lineal). <strong>MRUV: a=cte, v=v₀+at</strong> (posición cuadrática). La aceleración es el indicador.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">🔗</div><div class="mn-title">Integral: "Sube y divide"</div><div class="mn-body"><strong>∫tⁿdt = tⁿ⁺¹/(n+1) + C.</strong> La C se determina con condiciones iniciales. Ej: v(t₀)=v₀ o x(t₀)=x₀.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">📉</div><div class="mn-title">Áreas en gráficas</div><div class="mn-body"><strong>Área bajo a–t = Δv.</strong> <strong>Área bajo v–t = Δx.</strong> Integrar es calcular el área encerrada entre la curva y el eje horizontal.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">✈️</div><div class="mn-title">Mov. Relativo: triángulo vectorial</div><div class="mn-body"><strong>v_A/tierra = v_A/B + v_B/tierra.</strong> Siempre dibuja el triángulo. Lo que observas depende de tu propio movimiento.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">🎡</div><div class="mn-title">Mov. Circular: aₙ y aₜ</div><div class="mn-body"><strong>aₙ=v²/R (al centro).</strong> <strong>aₜ=dv/dt (tangente).</strong> Rapidez constante → aₜ=0, solo hay aₙ. aₜ cambia rapidez; aₙ cambia dirección.</div></div>
+      <div class="mnemonic-card"><div class="mn-emoji">🎯</div><div class="mn-title">Caída libre: n-ésimo segundo</div><div class="mn-body"><strong>dₙ = g(2n−1)/2.</strong> El 10° segundo: 9.8×19/2 = 93.1 m. La secuencia de distancias sigue los números impares: 1, 3, 5, 7…</div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ QUIZ ═══════════ -->
+  <div class="tab-panel" id="panel-quiz">
+    <div class="topic-pills" id="topic-pills">
+      <div class="topic-pill active" onclick="setTopic('all',this)">Todos (28)</div>
+      <div class="topic-pill" onclick="setTopic('cinematica',this)">Cinemática (7)</div>
+      <div class="topic-pill" onclick="setTopic('derivadas',this)">Derivadas (7)</div>
+      <div class="topic-pill" onclick="setTopic('integrales',this)">Integrales (5)</div>
+      <div class="topic-pill" onclick="setTopic('relativo',this)">Mov. Relativo (3)</div>
+      <div class="topic-pill" onclick="setTopic('curvilinea',this)">Mov. Curvilíneo (6)</div>
+    </div>
+    <div id="quiz-main">
+      <div class="quiz-header">
+        <span class="fc-counter" id="q-counter">Pregunta 1</span>
+        <span class="quiz-score-badge" id="q-score">Puntaje: 0</span>
+      </div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="q-progress" style="width:4%"></div></div>
+      <div id="question-area"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-primary" onclick="submitAnswer()" id="btn-submit">Verificar</button>
+        <button class="btn" onclick="nextQuestion()" id="btn-next" style="display:none">Siguiente →</button>
+      </div>
+    </div>
+    <div class="results-panel" id="results-panel">
+      <div class="results-score" id="res-score"></div>
+      <div class="results-label" id="res-label"></div>
+      <div class="results-breakdown">
+        <div class="rb-item"><div class="rb-num g" id="res-correct">0</div><div class="rb-label">Correctas</div></div>
+        <div class="rb-item"><div class="rb-num r" id="res-wrong">0</div><div class="rb-label">Incorrectas</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="restartQuiz()" style="margin:0 auto;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Reintentar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════ FLASHCARD DATA (20) ════════════
+const allCards = [
+  {topic:'velocidad',q:"¿Qué es la velocidad media y cuál es su fórmula?",a:`<span class="formula">v_med = Δx/Δt = (x₂−x₁)/(t₂−t₁)</span>Desplazamiento total dividido entre el tiempo. Geométricamente es la <strong>pendiente de la secante</strong> en la gráfica x–t entre dos puntos.`},
+  {topic:'velocidad',q:"¿Qué es la velocidad instantánea y cómo se obtiene matemáticamente?",a:`<span class="formula">vₓ = lím(Δt→0) Δx/Δt = dx/dt</span>Es la derivada de posición respecto al tiempo. Equivale a la <strong>pendiente de la tangente</strong> a la curva x–t en ese instante exacto.`},
+  {topic:'velocidad',q:"Para x(t) = 3 − 8t m, ¿qué tipo de movimiento es y cuál es su velocidad?",a:`<span class="formula">v = dx/dt = −8 m/s (constante) → MRU</span>Velocidad constante negativa: MRU. Aceleración = 0. En t=3s: x=3−24=−21 m (no 20 m). La posición inicial (t=0) es x=3 m.`},
+  {topic:'velocidad',q:"¿Qué determina el área bajo la curva aceleración vs tiempo?",a:`<span class="formula">∫a dt = Δv = v₂ − v₁</span>La <strong>variación de velocidad</strong>. No el desplazamiento (eso sería el área bajo v–t). Es directamente la diferencia de velocidades en el intervalo.`},
+  {topic:'derivadas',q:"¿Cuál es la regla para derivar f(t) = ctⁿ (término polinómico)?",a:`<span class="formula">f'(t) = n·c·tⁿ⁻¹</span><strong>Baja el exponente y resta 1.</strong> Ej: 6t⁴→24t³, 3t²→6t, 5→0. Derivada de constante siempre es cero.`},
+  {topic:'derivadas',q:"Para y(t) = 3 + 5t − 2t² m, ¿cuáles son v(t) y a(t)?",a:`<span class="formula">v(t) = 5 − 4t m/s   |   a(t) = −4 m/s²</span>MRUV desacelerado. v inicial = 5 m/s (positiva). La partícula se detiene cuando v=0: t=5/4=1.25 s.`},
+  {topic:'derivadas',q:"¿Cómo se aplica la regla de la cadena para obtener a cuando v=f(x)?",a:`<span class="formula">a = v · (dv/dx)</span>Porque a=dv/dt y por la cadena: dv/dt=(dv/dx)(dx/dt)=v(dv/dx). Clave cuando la velocidad se da en función de la posición x.`},
+  {topic:'derivadas',q:"Para v(t) = t + Sen(2t) m/s, ¿cuál es a(t)?",a:`<span class="formula">a(t) = 1 + 2Cos(2t) m/s²</span>d/dt[t]=1. d/dt[Sen(2t)]=2Cos(2t) por regla de la cadena (derivada interna de 2t es 2). No confundir con Cos(t).`},
+  {topic:'derivadas',q:"Para V = √(80−3x²), ¿cuál es la aceleración en función de x?",a:`<span class="formula">a = v·(dv/dx) = −3x</span>dv/dx=(1/2)(80−3x²)^(−½)(−6x)=(−3x)/√(80−3x²). Entonces a=√(80−3x²)·(−3x)/√(80−3x²)=<strong>−3x</strong>. ¡La raíz se cancela perfectamente!`},
+  {topic:'derivadas',q:"La pendiente de la recta tangente en la gráfica posición vs tiempo corresponde a:",a:`<span class="formula">Pendiente tangente en x–t = velocidad instantánea</span>La secante entre dos puntos da la velocidad <em>media</em>. Cuando los puntos se unen (Δt→0), la secante se convierte en tangente y obtenemos la velocidad <em>instantánea</em>.`},
+  {topic:'aceleracion',q:"Dada s(t)=t³/3−9t+2, ¿cuál es la aceleración cuando v=7 m/s?",a:`<span class="formula">v=t²−9=7 → t=4s → a(4)=2(4)=8 m/s²</span>Paso 1: v(t)=ds/dt=t²−9. Paso 2: igualar a 7, despejar t=4s. Paso 3: a(t)=dv/dt=2t → a(4)=8 m/s².`},
+  {topic:'aceleracion',q:"¿Cómo se expresa la aceleración como segunda derivada?",a:`<span class="formula">a = dv/dt = d(dx/dt)/dt = d²x/dt²</span>La aceleración es la <strong>segunda derivada</strong> de la posición. En la gráfica v–t: su valor es la pendiente de la tangente en ese punto.`},
+  {topic:'aceleracion',q:"Para v=(20−0.05x²) m/s, ¿cuál es la aceleración en x=15 m?",a:`<span class="formula">a = v·(dv/dx) = 8.75×(−1.5) = −13.125 m/s²</span>v(15)=20−0.05(225)=8.75 m/s. dv/dx=−0.1x → en x=15: −1.5. a=(8.75)(−1.5)=−13.125 m/s².`},
+  {topic:'integrales',q:"Para v(t)=9t²+2t con x(1)=20m, ¿cuál es x(t)?",a:`<span class="formula">x(t) = 3t³ + t² + 16</span>∫(9t²+2t)dt=3t³+t²+C. Con x(1)=20: 3+1+C=20 → <strong>C=16</strong>. La condición inicial es fundamental para encontrar C.`},
+  {topic:'integrales',q:"Para a=0.8cos(2t−1.5) y v(0)=0.25 m/s, ¿cuál es v(t)?",a:`<span class="formula">v(t) = 0.4·sen(2t−1.5) + 0.65</span>∫0.8cos(2t−1.5)dt = 0.4sen(2t−1.5)+C. v(0)=0.4sen(−1.5)+C ≈ −0.399+C=0.25 → <strong>C≈0.65</strong>.`},
+  {topic:'integrales',q:"¿Qué representa el área bajo la curva velocidad–tiempo?",a:`<span class="formula">∫v dt = desplazamiento Δx</span>El <strong>desplazamiento</strong> (no la distancia). Para la distancia se debe integrar el valor absoluto |v|, especialmente si hay cambio de sentido.`},
+  {topic:'relativo',q:"¿Cuál es el principio del movimiento relativo?",a:`<span class="formula">v̄_A/tierra = v̄_A/B + v̄_B/tierra</span><strong>Composición vectorial:</strong> la velocidad de A respecto a la Tierra = velocidad de A respecto a B + velocidad de B respecto a la Tierra. Siempre suma vectorial.`},
+  {topic:'relativo',q:"Si un ciclista se mueve a 2 m/s Oeste y lanza una moneda verticalmente, ¿qué velocidad horizontal tiene la moneda vista desde tierra?",a:`<span class="formula">v_moneda/tierra = v_moneda/ciclista + v_ciclista/tierra</span>La moneda tiene 0 m/s horizontal para el ciclista. Pero desde tierra hereda la velocidad del ciclista: −2 m/s (Oeste). El observador importa.`},
+  {topic:'curvilinea',q:"En movimiento curvilíneo con rapidez constante, ¿qué ocurre con aₜ y aₙ?",a:`<span class="formula">aₜ = dv/dt = 0   |   aₙ = v²/R ≠ 0</span>Rapidez constante → <strong>aₜ=0</strong>. Pero la dirección cambia → <strong>aₙ≠0</strong>. La aceleración total existe y apunta al centro. ¡No confundir con aceleración nula!`},
+  {topic:'curvilinea',q:"¿Cómo se calcula la aceleración total con componentes aₜ y aₙ?",a:`<span class="formula">|a_total| = √(aₜ² + aₙ²)</span>Son perpendiculares → módulo por Pitágoras. Ej: aₜ=3 m/s², aₙ=7 m/s² → a=√(9+49)=√58≈7.62 m/s².`}
+];
+
+let fcFilter='all', fcPool=[], fcOrder=[], fcIndex=0, isFlipped=false;
+
+function buildFcPool(){
+  fcPool = fcFilter==='all' ? [...allCards] : allCards.filter(c=>c.topic===fcFilter);
+  fcOrder = [...Array(fcPool.length).keys()];
+  fcIndex=0;
+}
+function renderCard(){
+  if(!fcPool.length) return;
+  const c=fcPool[fcOrder[fcIndex]];
+  document.getElementById('fc-q').textContent=c.q;
+  document.getElementById('fc-a').innerHTML=c.a;
+  document.getElementById('fc-counter').textContent=`${fcIndex+1} / ${fcPool.length}`;
+  document.getElementById('fc-progress').style.width=`${((fcIndex+1)/fcPool.length)*100}%`;
+  isFlipped=false;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function flipCard(){isFlipped=!isFlipped;document.getElementById('flashcard').classList.toggle('flipped',isFlipped)}
+function nextCard(){fcIndex=(fcIndex+1)%fcPool.length;renderCard()}
+function prevCard(){fcIndex=(fcIndex-1+fcPool.length)%fcPool.length;renderCard()}
+function shuffleCards(){for(let i=fcOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]}fcIndex=0;renderCard()}
+function filterCards(f,el){fcFilter=f;document.querySelectorAll('.fc-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');buildFcPool();renderCard()}
+buildFcPool();renderCard();
+
+// ════════════ QUIZ DATA (28) ════════════
+const allQuestions = [
+  // CINEMÁTICA (7)
+  {topic:'cinematica',q:"La posición de una partícula está dada por x(t) = 3 − 8t m. ¿Cuál afirmación es correcta?",
+   opts:["La velocidad inicial es 3 m/s","La partícula describe un MRU con velocidad negativa","La posición a t=3s es 20 m","La aceleración es 4 m/s²"],
+   ans:1,explain:"v=dx/dt=−8 m/s (constante). a=dv/dt=0 → MRU con velocidad negativa. x(3)=3−24=−21 m, no 20 m. Velocidad inicial es −8, no 3."},
+  {topic:'cinematica',q:"Para y(t) = 3 + 5t − 2t² m. ¿Qué afirmación es verdadera?",
+   opts:["Velocidad inicial negativa","Pasa por el origen en t=1 s","Es un MRU","A t=0 s está en y=3 m"],
+   ans:3,explain:"y(0)=3+0−0=3 m. v(0)=5 m/s (positiva, no negativa). a=−4 m/s²≠0 → no es MRU."},
+  {topic:'cinematica',q:"¿Qué determina el área bajo la curva de una gráfica aceleración vs tiempo?",
+   opts:["El desplazamiento","La velocidad media","La distancia recorrida","La variación de velocidad"],
+   ans:3,explain:"∫a dt = Δv = v₂−v₁. El área bajo a–t da la variación de velocidad. El desplazamiento se obtiene del área bajo v–t."},
+  {topic:'cinematica',q:"Tres pelotas alcanzan la misma altura máxima pero diferente alcance (C>B>A). ¿Qué relación hay entre sus rapideces iniciales?",
+   opts:["Todas iguales","Vc > Vb > Va","Vc < Vb < Va","Vc > Vb = Va"],
+   ans:1,explain:"Misma altura → misma vy₀. Mayor alcance requiere mayor vx₀. Por tanto mayor rapidez total. VC > VB > VA."},
+  {topic:'cinematica',q:"MRUV: velocidad media en 6 s = 6 m/s, aceleración constante = 1 m/s². ¿Velocidad inicial?",
+   opts:["9 m/s","6 m/s","12 m/s","3 m/s"],
+   ans:3,explain:"v_med=v₀+at/2 → 6=v₀+3 → v₀=3 m/s. O bien: vf=v₀+at=v₀+6, v_med=(v₀+vf)/2=(2v₀+6)/2=6 → v₀=3 m/s."},
+  {topic:'cinematica',q:"Un cuerpo en caída libre. ¿Distancia recorrida durante el décimo segundo?",
+   opts:["93.1 m","88.2 m","44.1 m","30.2 m"],
+   ans:0,explain:"dₙ=g(2n−1)/2. Para n=10: d₁₀=9.8×19/2=93.1 m. También: s(10)−s(9)=½g(100−81)=½(9.8)(19)=93.1 m."},
+  {topic:'cinematica',q:"¿Qué proyectil (disparado desde el suelo) permanece más tiempo en el aire?",
+   opts:["El de mayor alcance","El que alcanza mayor altura","El de mayor rapidez inicial","El de mayor masa"],
+   ans:1,explain:"T=2vy₀/g. Mayor altura → mayor vy₀ → mayor tiempo. La masa no afecta (sin resistencia del aire)."},
+  // DERIVADAS (7)
+  {topic:'derivadas',q:"Conociendo x(t), ¿cómo se obtiene la velocidad?",
+   opts:["Integrando respecto a la posición","Derivando respecto a la posición","Derivando respecto al tiempo","Calculando el área bajo la curva"],
+   ans:2,explain:"v=dx/dt. Se deriva con respecto al tiempo. Integrar la posición no tiene sentido físico directo. El área bajo x–t tampoco da la velocidad."},
+  {topic:'derivadas',q:"La pendiente de la recta tangente en la gráfica posición vs tiempo corresponde a:",
+   opts:["La posición de la partícula","La aceleración media","La distancia hasta ese instante","La velocidad instantánea"],
+   ans:3,explain:"La pendiente de la tangente en x–t es dx/dt = velocidad instantánea. La secante (dos puntos) daría la velocidad media."},
+  {topic:'derivadas',q:"Para x = t + 2 m, ¿cuál es la aceleración?",
+   opts:["No se puede determinar","t","2","0"],
+   ans:3,explain:"v=dx/dt=1 m/s (constante). a=dv/dt=0. MRU. La derivada de una función lineal en t da constante, y su derivada es 0."},
+  {topic:'derivadas',q:"v(t) = t + Sen(2t) m/s. ¿Cuál es la aceleración?",
+   opts:["Cos(2t)","2Cos(2t)","1 + Cos(2t)","1 + 2Cos(2t)"],
+   ans:3,explain:"a=dv/dt. d/dt[t]=1. d/dt[Sen(2t)]=2Cos(2t) por la regla de la cadena (argumento interno 2t tiene derivada 2). a=1+2Cos(2t)."},
+  {topic:'derivadas',q:"La velocidad está dada por v = x². ¿Cómo se expresa la aceleración?",
+   opts:["2x","2x + c₀","xv","2xv"],
+   ans:3,explain:"a=v(dv/dx)=x²·d(x²)/dx=x²·2x=2x³. Esto equivale a 2x·v=2x·x²=2x³. La opción 2xv es correcta."},
+  {topic:'derivadas',q:"V = √(80−3x²). ¿Cuál es la aceleración en función de x?",
+   opts:["½(80−3x²)^(−½)","(80−3x²)^(−½)(−3x)","−3x","½(80−3x²)^(−½)(−3x)"],
+   ans:2,explain:"a=v(dv/dx). dv/dx=(−3x)/√(80−3x²). Entonces a=√(80−3x²)·(−3x)/√(80−3x²)=−3x. La raíz cuadrada se cancela completamente."},
+  {topic:'derivadas',q:"¿Cuál es la derivada de f(t) = 6t⁴ − 3t² + 5?",
+   opts:["24t³ − 6t","6t³ − 3t","24t³ − 3","4t³ − 2t"],
+   ans:0,explain:"d/dt[6t⁴]=24t³, d/dt[−3t²]=−6t, d/dt[5]=0. f'(t)=24t³−6t. Se aplica la regla polinómica a cada término."},
+  // INTEGRALES (5)
+  {topic:'integrales',q:"v(t)=9t²+2t m/s. Si x(1)=20m, ¿cuál es la ecuación de posición?",
+   opts:["x = 3t³ + t² + 16","x = 3t³ + t² + 24","x = 9t³ + t² + 16","x = 3t³ + 2t² + 20"],
+   ans:0,explain:"∫(9t²+2t)dt=3t³+t²+C. x(1)=3+1+C=20 → C=16. x=3t³+t²+16."},
+  {topic:'integrales',q:"a(t)=0.8cos(2t−1.5) m/s² y v(0)=0.25 m/s. ¿Cuál es v(t)?",
+   opts:["v = 0.4sen(2t−1.5) + 0.65","v = 0.8sen(2t−1.5)","v = 0.8sen(2t−1.5) + 0.15","v = 0.4sen(2t−1.5) − 0.15"],
+   ans:0,explain:"∫0.8cos(2t−1.5)dt=0.4sen(2t−1.5)+C. v(0)=0.4sen(−1.5)+C≈−0.399+C=0.25 → C≈0.65."},
+  {topic:'integrales',q:"Si f(t) es la velocidad, ¿qué se hace para conocer el desplazamiento en un intervalo?",
+   opts:["Integrar la función","Derivar la función","Evaluar f en el tiempo final","Calcular la pendiente"],
+   ans:0,explain:"Δx=∫v dt. Integrar la velocidad da el desplazamiento. Derivar daría la aceleración. El área bajo v–t es el desplazamiento."},
+  {topic:'integrales',q:"Una motocicleta parte del reposo, sube linealmente en velocidad y luego es constante. La función f(t) representa:",
+   opts:["Posición","Velocidad","Aceleración","Falta información"],
+   ans:1,explain:"Parte de cero (reposo), sube linealmente (aceleración constante → MRUV), luego constante (MRU). Este es el comportamiento de la velocidad."},
+  {topic:'integrales',q:"Una partícula con a=1.104v^(1/2) m/s². En t=2s: s=6.6m, v=4.88 m/s. Velocidad en t=3s:",
+   opts:["5.35 m/s","6.48 m/s","7.62 m/s","8.73 m/s"],
+   ans:2,explain:"Usando la separación de variables: dv/v^(1/2)=1.104 ds, integrando 2√v=1.104s+C₁. Con las condiciones dadas y avanzando hasta t=3s se obtiene v≈7.62 m/s."},
+  // MOV. RELATIVO (3)
+  {topic:'relativo',q:"Un avión vuela Norte con v₀. Hay viento Noreste con v₀/√2. Para mantener dirección Norte, ¿el ángulo α del avión respecto al aire es?",
+   opts:["π/12","π/6","π/3","5π/12"],
+   ans:1,explain:"El viento Noreste tiene componentes N y E de v₀/2 cada una. Para compensar la componente Este, el avión orienta su nariz hacia el Noroeste con α=π/6 respecto al Norte."},
+  {topic:'relativo',q:"Persona camina Este con vp=1 m/s. Ciclista viene al Oeste con vc. El ciclista lanza una moneda verticalmente y regresa en 2s. El ciclista se acerca 4m. ¿Vector velocidad de la moneda en t=1s visto por la persona?",
+   opts:["v̄_mp = 1 m/s x̂","v̄_mp = −3 m/s x̂","v̄_mp = 2 m/s x̂","v̄_mp = −1 m/s x̂"],
+   ans:3,explain:"vc=4m/2s=2 m/s hacia el Oeste (−x). La moneda tiene 0 m/s horizontal para el ciclista. v_moneda/tierra=0+(−2)=−2 m/s x̂. v_moneda/persona=−2−(+1)=−1 m/s x̂."},
+  {topic:'relativo',q:"¿Cuál es la expresión correcta para el movimiento relativo de velocidades?",
+   opts:["v_A/B = v_A/tierra − v_B/tierra","v_A/B = v_A/tierra + v_B/tierra","v_A/tierra = v_A/B − v_B/tierra","v_A/tierra = v_A/B · v_B/tierra"],
+   ans:0,explain:"v_A/B = v_A/tierra − v_B/tierra, o equivalentemente v_A/tierra = v_A/B + v_B/tierra. Es composición vectorial: la velocidad relativa se obtiene restando los vectores absolutos."},
+  // CURVILÍNEA (6)
+  {topic:'curvilinea',q:"Rapidez constante en trayectoria curvilínea. ¿Qué ocurre con la aceleración?",
+   opts:["Componente radial nula","Componente tangencial nula","Aceleración igual a g","Aceleración total cero"],
+   ans:1,explain:"aₜ=dv/dt=0 (rapidez constante). aₙ=v²/R≠0 (dirección cambia). La aceleración total existe y apunta al centro."},
+  {topic:'curvilinea',q:"Un disco parte del reposo y alcanza ω=3 rad/s en 2 s. ¿Aceleración angular?",
+   opts:["1.5 rad/s²","2 rad/s²","3 rad/s²","0.5 rad/s²"],
+   ans:0,explain:"α=Δω/Δt=(3−0)/2=1.5 rad/s². Equivalente rotacional de a=Δv/Δt. Parte del reposo significa ω₀=0."},
+  {topic:'curvilinea',q:"Objeto circular radio 3m, rapidez se reduce a la mitad. ¿Qué pasa con la aceleración centrípeta?",
+   opts:["Aumenta 4 veces","Aumenta 2 veces","No cambia","Disminuye 4 veces"],
+   ans:3,explain:"aₙ=v²/R. Si v→v/2: aₙ'=(v/2)²/R=v²/(4R)=aₙ/4. La aceleración centrípeta disminuye 4 veces porque depende del cuadrado de la rapidez."},
+  {topic:'curvilinea',q:"aₜ=3 m/s² y aₙ=7 m/s². ¿Cuál es la aceleración total?",
+   opts:["10 m/s²","4 m/s²","−4 m/s²","7.62 m/s²"],
+   ans:3,explain:"aₜ y aₙ son perpendiculares. |a|=√(3²+7²)=√(9+49)=√58≈7.62 m/s². No se suman directamente: se usa el teorema de Pitágoras."},
+  {topic:'curvilinea',q:"r̄(t)=(3t²−t³)x̂+(t²−2t+1)ŷ m. ¿Cuál es āₙ en t=2s?",
+   opts:["āₙ(2)=6 m/s² x̂","āₙ(2)=6 m/s² ŷ","āₙ(2)=−6 m/s²x̂+2 m/s²ŷ","āₙ(2)=−6 m/s² ŷ"],
+   ans:3,explain:"v̄(t)=(6t−3t²)x̂+(2t−2)ŷ → v̄(2)=(0)x̂+(2)ŷ. ā(t)=(6−6t)x̂+2ŷ → ā(2)=(−6)x̂+2ŷ. āₜ=proyección de ā sobre v̂. āₙ=ā−āₜ=(−6)ŷ m/s²."},
+  {topic:'curvilinea',q:"s(t)=t³+2t² m en círculo. Si |a_total|=16√2 m/s² en t=2s, ¿cuál es la aceleración tangencial?",
+   opts:["8 m/s²","10 m/s²","16 m/s²","4 m/s²"],
+   ans:2,explain:"v=ds/dt=3t²+4t → v(2)=20 m/s. aₜ=dv/dt=6t+4 → aₜ(2)=16 m/s². |a|=√(aₜ²+aₙ²)=16√2 → aₙ=16 m/s². Radio R=v²/aₙ=400/16=25 m."}
+];
+
+let currentTopic='all', quizQuestions=[], qIndex=0, score=0, correctCount=0, wrongCount=0, selectedOpt=null, answered=false;
+
+function setTopic(topic,el){currentTopic=topic;document.querySelectorAll('.topic-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');restartQuiz()}
+function buildQuiz(){const f=currentTopic==='all'?allQuestions:allQuestions.filter(q=>q.topic===currentTopic);quizQuestions=[...f].sort(()=>Math.random()-.5);qIndex=0;score=0;correctCount=0;wrongCount=0;selectedOpt=null;answered=false}
+function renderQuestion(){
+  const q=quizQuestions[qIndex],total=quizQuestions.length;
+  document.getElementById('q-counter').textContent=`Pregunta ${qIndex+1} de ${total}`;
+  document.getElementById('q-score').textContent=`Puntaje: ${score}`;
+  document.getElementById('q-progress').style.width=`${((qIndex+1)/total)*100}%`;
+  const L=['A','B','C','D','E'];
+  let html=`<div class="question-card"><div class="q-num">Pregunta ${qIndex+1}</div><div class="q-text">${q.q}</div><div class="options-list" id="options">`;
+  q.opts.forEach((opt,i)=>{html+=`<div class="option" id="opt-${i}" onclick="selectOpt(${i})"><div class="opt-letter">${L[i]}</div><span>${opt}</span></div>`});
+  html+=`</div><div class="feedback-block" id="feedback"></div></div>`;
+  document.getElementById('question-area').innerHTML=html;
+  document.getElementById('btn-submit').style.display='inline-flex';
+  document.getElementById('btn-next').style.display='none';
+  selectedOpt=null;answered=false;
+}
+function selectOpt(i){if(answered)return;selectedOpt=i;document.querySelectorAll('.option').forEach((el,idx)=>el.classList.toggle('selected',idx===i))}
+function submitAnswer(){
+  if(selectedOpt===null||answered)return;
+  answered=true;
+  const q=quizQuestions[qIndex],opts=document.querySelectorAll('.option');
+  opts.forEach(o=>o.classList.add('disabled'));
+  const fb=document.getElementById('feedback');
+  if(selectedOpt===q.ans){score++;correctCount++;opts[selectedOpt].classList.add('correct');fb.className='feedback-block correct show';fb.innerHTML=`<strong>✓ ¡Correcto!</strong> ${q.explain}`}
+  else{wrongCount++;opts[selectedOpt].classList.add('wrong');opts[q.ans].classList.add('correct');fb.className='feedback-block wrong show';fb.innerHTML=`<strong>✗ Incorrecto.</strong> La respuesta era la opción ${['A','B','C','D','E'][q.ans]}. ${q.explain}`}
+  document.getElementById('q-score').textContent=`Puntaje: ${score}`;
+  document.getElementById('btn-submit').style.display='none';
+  document.getElementById('btn-next').style.display='inline-flex';
+}
+function nextQuestion(){qIndex++;if(qIndex>=quizQuestions.length)showResults();else renderQuestion()}
+function showResults(){
+  document.getElementById('quiz-main').style.display='none';
+  document.getElementById('results-panel').classList.add('show');
+  const pct=Math.round((score/quizQuestions.length)*100);
+  document.getElementById('res-score').textContent=`${pct}%`;
+  document.getElementById('res-correct').textContent=correctCount;
+  document.getElementById('res-wrong').textContent=wrongCount;
+  const labels=['🔄 Regresa a las flashcards antes de reintentar.','📚 Necesitas repasar con las flashcards.','👍 Buen trabajo. Repasa los temas fallidos.','🎉 ¡Excelente! Dominas la Unidad 1.'];
+  document.getElementById('res-label').textContent=labels[pct>=90?3:pct>=70?2:pct>=50?1:0];
+}
+function restartQuiz(){document.getElementById('quiz-main').style.display='block';document.getElementById('results-panel').classList.remove('show');buildQuiz();renderQuestion()}
+function switchTab(name){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('panel-'+name).classList.add('active');document.getElementById('tab-'+name).classList.add('active')}
+
+buildQuiz();renderQuestion();
+</script>
+</body>
+</html>
